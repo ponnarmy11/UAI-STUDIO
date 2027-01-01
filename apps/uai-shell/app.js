@@ -1,0 +1,62 @@
+(() => {
+  const STORE_KEY = "uai-studio.projects.v1";
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const views = ["dashboard","generator","storyboard","characters","timeline","library"];
+  let projects = loadProjects();
+  let toastTimer;
+  function loadProjects() {
+    try { const value = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); return Array.isArray(value) ? value : []; }
+    catch { return []; }
+  }
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(projects)); return true; }
+    catch { showToast("Browser storage is unavailable. Your project was not saved."); return false; }
+  }
+  function showToast(message) {
+    const node = $("#toast"); node.textContent = message; node.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
+  }
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
+  }
+  function renderProjects() {
+    $("#projectCount").textContent = projects.length;
+    $("#progressCount").textContent = projects.length;
+    const empty = '<article class="empty-card"><div class="empty-art"><span>✳</span><span>▧</span><span>◉</span></div><h3>Your next story starts here</h3><p>Create a project to bring your idea, shots and edits into one workspace.</p><button class="outline-button" data-action="new">Create your first project</button></article>';
+    const cards = projects.map((p) => '<article class="project-card"><div class="project-thumb">✳</div><h3>' + escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.description || "Creative project · Ready for planning") + '</p><small>Created ' + new Date(p.createdAt).toLocaleDateString() + '</small></article>').join("");
+    $("#projectGrid").innerHTML = cards || empty; renderLibrary();
+  }
+  function renderLibrary() {
+    const query = ($("#projectSearch")?.value || "").trim().toLowerCase();
+    const filtered = projects.filter((p) => (p.name + " " + (p.description || "")).toLowerCase().includes(query));
+    $("#libraryGrid").innerHTML = filtered.length ? filtered.map((p) => '<article class="project-card"><div class="project-thumb">✳</div><h3>' + escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.description || "Creative project") + '</p><small>Created ' + new Date(p.createdAt).toLocaleDateString() + '</small></article>').join("") : '<article class="empty-card"><h3>' + (projects.length ? "No matching projects" : "No projects yet") + '</h3><p>' + (projects.length ? "Try another search term." : "Create a project and it will appear here.") + '</p><button class="outline-button" data-action="new">＋ New project</button></article>';
+  }
+  function navigate(view) {
+    if (!views.includes(view)) return;
+    $$(".view").forEach((node) => node.classList.toggle("active-view", node.id === "view-" + view));
+    $$(".nav-item").forEach((node) => node.classList.toggle("active", node.dataset.view === view));
+    const active = $(".nav-item[data-view=" + view + "]");
+    $("#crumb").textContent = active ? active.textContent.trim() : "Overview";
+    $("#sidebar").classList.remove("open");
+    if (view === "library") renderLibrary();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function openProjectDialog() { $("#projectForm").reset(); $("#projectDialog").showModal(); $("#projectName").focus(); }
+  $$(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+  $$("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
+  ["#newProject","#newProjectTop","#newProjectLibrary"].forEach((selector) => $(selector).addEventListener("click", openProjectDialog));
+  $("#projectGrid").addEventListener("click", (event) => { if (event.target.closest('[data-action="new"]')) openProjectDialog(); });
+  $("#libraryGrid").addEventListener("click", (event) => { if (event.target.closest('[data-action="new"]')) openProjectDialog(); });
+  $("#projectForm").addEventListener("submit", (event) => {
+    event.preventDefault(); const name = $("#projectName").value.trim(); if (!name) return;
+    projects.unshift({id:(crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),name,description:$("#projectDescription").value.trim(),createdAt:new Date().toISOString()});
+    if (persist()) { $("#projectDialog").close(); renderProjects(); navigate("library"); showToast("Project created and saved on this device."); }
+  });
+  $("#projectSearch").addEventListener("input", renderLibrary);
+  $("#promptInput").addEventListener("input", (event) => { $("#charCount").textContent = event.target.value.length + " / 1800"; });
+  $("#menuToggle").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+  $("#helpButton").addEventListener("click", () => $("#infoDialog").showModal());
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") $("#sidebar").classList.remove("open"); });
+  renderProjects();
+})();
