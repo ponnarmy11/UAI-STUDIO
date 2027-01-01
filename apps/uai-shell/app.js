@@ -1,3 +1,5 @@
+import { checkOpenDirectorHealth } from "./opendirector-client.js";
+
 (() => {
   const STORE_KEY = "uai-studio.projects.v1";
   const $ = (selector) => document.querySelector(selector);
@@ -16,6 +18,26 @@
   function showToast(message) {
     const node = $("#toast"); node.textContent = message; node.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
+  }
+  function renderHostStatus(state, message) {
+    const pill = $("#connectionPill");
+    const dot = $("#hostStatusDot");
+    const connected = state === "connected";
+    pill.dataset.state = state;
+    pill.innerHTML = "<i></i> " + (connected ? "HOST CONNECTED" : state === "checking" ? "CHECKING HOST" : "HOST OFFLINE");
+    dot.classList.toggle("is-connected", connected);
+    dot.classList.toggle("is-offline", state === "offline");
+    $("#hostStatusTitle").textContent = connected ? "OpenDirector connected" : "OpenDirector runtime";
+    $("#hostStatusText").textContent = message;
+  }
+  async function refreshOpenDirector() {
+    renderHostStatus("checking", "Checking local Project Host...");
+    try {
+      await checkOpenDirectorHealth();
+      renderHostStatus("connected", "Local Host reachable · read-only");
+    } catch {
+      renderHostStatus("offline", "Not reachable · local demo remains available");
+    }
   }
   function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
@@ -57,6 +79,8 @@
   $("#promptInput").addEventListener("input", (event) => { $("#charCount").textContent = event.target.value.length + " / 1800"; });
   $("#menuToggle").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
   $("#helpButton").addEventListener("click", () => $("#infoDialog").showModal());
+  $("#refreshConnection").addEventListener("click", refreshOpenDirector);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") $("#sidebar").classList.remove("open"); });
   renderProjects();
+  refreshOpenDirector();
 })();

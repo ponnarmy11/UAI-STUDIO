@@ -2,7 +2,7 @@
 
 | Capability | Preferred approach | Status |
 |---|---|---|
-| Unified project host and editor | OpenDirector pinned as a Git submodule under `upstream/OpenDirector`; UAI product shell and integrations remain in this repository | Source reference pinned; runtime integration and UAI branding pending |
+| Unified project host and editor | OpenDirector pinned as a Git submodule under `upstream/OpenDirector`; UAI product shell and integrations remain in this repository | Source pinned; local read-only health probe implemented; project workflow pending |
 | Timeline and MP4 export | Reuse OpenDirector's editor/export implementation after compatibility tests | Upstream capability documented; UAI end-to-end test pending |
 | Prompt/script-to-video | Add a unified workflow over the shared project and provider job system | Not implemented |
 | Storyboard and character consistency | Reuse audited OpenDirector workflows where suitable; add UAI-specific character continuity controls only where gaps are proven | Not validated end-to-end |
@@ -10,6 +10,7 @@
 | AI model routing | Provider adapter layer shared by image, video, audio and editing workflows | Not connected |
 | Generation jobs and approvals | One job manager with explicit user approval before private uploads or paid/GPU execution | Not implemented |
 | Media library | Shared project-scoped asset storage | Not implemented |
+| OpenDirector runtime probe | Same-origin Vite proxy to the loopback Project Host; read-only health check | Implemented in source; local runtime test pending |
 | Mobile browser experience | Responsive web app; validate upload, editing and export on Android Chrome | Not tested |
 
 ## Pinned upstream source
@@ -29,3 +30,6 @@
 - Never upload private media or start paid/GPU jobs without explicit user approval.
 
 No proprietary SaaS source code or API access is assumed. Feature inspiration does not imply exact feature parity.
+
+
+See [OpenDirector Runtime Integration](OPENDIRECTOR-RUNTIME-INTEGRATION.md) for the API contract, local startup steps, network boundary, and verification status.
