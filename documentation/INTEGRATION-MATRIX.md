@@ -2,8 +2,8 @@
 
 | Capability | Preferred approach | Status |
 |---|---|---|
-| Project host and editor | Audit OpenDirector | Candidate; integration not yet verified |
-| Timeline and MP4 export | Reuse OpenDirector if tests confirm | Not independently tested |
+| Project host and editor | Use OpenDirector as the application foundation; pin and integrate source after code audit | Foundation audit documented; source integration pending |
+| Timeline and MP4 export | Reuse OpenDirector if tests confirm | Documented upstream; UAI end-to-end test pending |
 | Video generation | Provider adapter layer | Not connected |
 | Image generation | Provider adapter layer | Not connected |
 | Audio and voice | Provider adapter layer | Not connected |
