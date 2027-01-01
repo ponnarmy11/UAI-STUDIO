@@ -1,4 +1,5 @@
 import { checkOpenDirectorHealth } from "./opendirector-client.js";
+import { initCharacterStudio } from "./character-studio.js";
 
 (() => {
   const STORE_KEY = "uai-studio.projects.v1";
@@ -82,5 +83,6 @@ import { checkOpenDirectorHealth } from "./opendirector-client.js";
   $("#refreshConnection").addEventListener("click", refreshOpenDirector);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") $("#sidebar").classList.remove("open"); });
   renderProjects();
+  initCharacterStudio({ showToast });
   refreshOpenDirector();
 })();
