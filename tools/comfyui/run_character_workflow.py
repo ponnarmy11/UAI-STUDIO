@@ -92,7 +92,7 @@ def main() -> int:
             print("Install the ComfyUI IPAdapter extension and restart ComfyUI.")
             return 2
         checkpoints = request_json(base_url + "/models/checkpoints")
-        checkpoint_names = [item.get("name") for item in checkpoints if isinstance(item, dict)]
+        checkpoint_names = [item if isinstance(item, str) else item.get("name") for item in checkpoints if isinstance(item, (str, dict))]
         checkpoint = workflow["1"]["inputs"]["ckpt_name"]
         if checkpoint_names and checkpoint not in checkpoint_names:
             print("Required checkpoint is missing: " + checkpoint)
