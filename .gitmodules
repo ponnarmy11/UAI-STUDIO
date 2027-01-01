@@ -1,0 +1,3 @@
+[submodule "upstream/OpenDirector"]
+	path = upstream/OpenDirector
+	url = https://github.com/ThinkFlowLab/OpenDirector.git
