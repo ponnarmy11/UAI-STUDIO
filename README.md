@@ -32,7 +32,7 @@ OpenDirector is included at `upstream/OpenDirector` as a pinned Git submodule. U
 ```bash
 git clone --recurse-submodules https://github.com/ponnarmy11/UAI-STUDIO.git
 cd UAI-STUDIO
-git checkout feat/opendirector-foundation
+git checkout feat/opendirector-runtime-bridge
 ```
 
 If the repository was already cloned without submodules:
