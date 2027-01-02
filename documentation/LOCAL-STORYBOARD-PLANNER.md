@@ -12,7 +12,7 @@ The UAI browser shell includes browser-local storyboards that can be associated 
 - Automatic shot count and total duration.
 - JSON export with a versioned schema and timestamp.
 - A **Use in generator** action copies a selected shot brief, camera framing and duration into the video generator without submitting a job.
-- Timeline includes a read-only visual timing preview of the selected project storyboard.
+- Timeline includes a read-only visual timing preview of the selected project storyboard and refreshes when storyboard shots change in the same tab.
 
 ## Storage and safety
 
