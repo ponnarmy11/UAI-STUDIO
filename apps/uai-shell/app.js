@@ -85,6 +85,18 @@ import { initStoryboard } from "./storyboard.js";
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") $("#sidebar").classList.remove("open"); });
   renderProjects();
   initCharacterStudio({ showToast });
-  initStoryboard({ showToast });
+  initStoryboard({
+    showToast,
+    onUseShot: (shot, aspectRatio) => {
+      const prompt = $("#promptInput");
+      if (prompt.value.trim() && !window.confirm("Replace the current video prompt with this storyboard shot?")) return;
+      prompt.value = [shot.title, shot.prompt, "Camera: " + shot.camera, "Duration: " + shot.duration + " seconds"].join(String.fromCharCode(10));
+      $("#charCount").textContent = prompt.value.length + " / 1800";
+      const formats = { "9:16": "Portrait · 9:16", "16:9": "Landscape · 16:9", "1:1": "Square · 1:1" };
+      $("#formatSelect").value = formats[aspectRatio] || formats["9:16"];
+      navigate("generator");
+      showToast("Shot brief copied to the video generator. Nothing was submitted.");
+    }
+  });
   refreshOpenDirector();
 })();
