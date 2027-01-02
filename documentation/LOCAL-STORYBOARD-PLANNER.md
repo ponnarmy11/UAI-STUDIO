@@ -11,6 +11,7 @@ The UAI browser shell includes browser-local storyboards that can be associated 
 - Shot ordering controls and deletion confirmation.
 - Automatic shot count and total duration.
 - JSON export with a versioned schema and timestamp.
+- A **Use in generator** action copies a selected shot brief, camera framing and duration into the video generator without submitting a job.
 
 ## Storage and safety
 
