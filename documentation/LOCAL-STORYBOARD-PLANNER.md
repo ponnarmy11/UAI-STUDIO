@@ -2,9 +2,11 @@
 
 ## Included
 
-The UAI browser shell includes a single local storyboard with:
+The UAI browser shell includes browser-local storyboards that can be associated with individual projects, plus a Personal / Unassigned workspace.
 
-- Editable storyboard title and output aspect ratio (9:16, 16:9, or 1:1).
+- Project selector populated from locally saved UAI projects.
+- Separate storyboard per project, with a Personal / Unassigned workspace.
+- Existing single-board data is migrated to Personal / Unassigned on first load.
 - Shot cards with a title, scene prompt, duration (1–60 seconds), and camera framing.
 - Shot ordering controls and deletion confirmation.
 - Automatic shot count and total duration.
@@ -12,7 +14,7 @@ The UAI browser shell includes a single local storyboard with:
 
 ## Storage and safety
 
-- Storyboard data is stored in this browser's localStorage under `uai-studio.storyboard.v1`.
+- Storyboard data is stored in this browser's localStorage under `uai-studio.storyboards.v1`. Existing data under `uai-studio.storyboard.v1` is read as a one-time migration source and retained.
 - Data does not sync between devices or browsers and may be cleared by browser/site-data cleanup.
 - No private media is uploaded.
 - No provider is called and no paid or GPU job is submitted.
@@ -20,7 +22,7 @@ The UAI browser shell includes a single local storyboard with:
 
 ## Not implemented
 
-- Multiple storyboards or project-scoped association.
+- OpenDirector project synchronization or multi-device cloud sync.
 - OpenDirector canvas/project synchronization.
 - Image references, generated clips, audio, or timeline editing.
 - AI prompt generation or direct model execution.
