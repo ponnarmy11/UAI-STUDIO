@@ -74,6 +74,7 @@ export function initTimelinePreview() {
     render();
   });
   window.addEventListener("uai-projects-updated", refreshProjects);
+  window.addEventListener("uai-storyboards-updated", render);
   window.addEventListener("storage", (event) => {
     if (event.key === PROJECTS_KEY) refreshProjects();
     if (event.key === STORYBOARDS_KEY) render();
