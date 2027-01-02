@@ -49,7 +49,7 @@ function readProjects() {
   }
 }
 
-export function initStoryboard({ showToast }) {
+export function initStoryboard({ showToast, onUseShot }) {
   const $ = (selector) => document.querySelector(selector);
   const title = $("#storyboardTitle");
   const format = $("#storyboardFormat");
@@ -138,6 +138,9 @@ export function initStoryboard({ showToast }) {
       const down = document.createElement("button");
       down.type = "button"; down.textContent = "↓"; down.setAttribute("aria-label", "Move shot down"); down.disabled = index === board.shots.length - 1;
       down.addEventListener("click", () => move(index, 1));
+      const use = document.createElement("button");
+      use.type = "button"; use.textContent = "Use in generator";
+      use.addEventListener("click", () => onUseShot(shot, board.format));
       const remove = document.createElement("button");
       remove.type = "button"; remove.className = "remove-shot"; remove.textContent = "Delete";
       remove.addEventListener("click", () => {
@@ -146,7 +149,7 @@ export function initStoryboard({ showToast }) {
         board.shots = previous.filter((item) => item.id !== shot.id);
         if (persist()) render(); else board.shots = previous;
       });
-      actions.append(up, down, remove);
+      actions.append(up, down, use, remove);
       card.append(number, body, actions);
       list.append(card);
     });
