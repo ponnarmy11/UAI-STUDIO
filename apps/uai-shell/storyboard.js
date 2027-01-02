@@ -1,4 +1,7 @@
-const STORAGE_KEY = "uai-studio.storyboard.v1";
+const STORAGE_KEY = "uai-studio.storyboards.v1";
+const LEGACY_STORAGE_KEY = "uai-studio.storyboard.v1";
+const PROJECTS_KEY = "uai-studio.projects.v1";
+const UNASSIGNED = "__unassigned__";
 
 function downloadJSON(value, filename) {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
@@ -7,18 +10,42 @@ function downloadJSON(value, filename) {
   link.href = url;
   link.download = filename;
   document.body.append(link);
-  link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-function readBoard() {
+function emptyBoard() {
+  return { title: "", format: "9:16", shots: [] };
+}
+
+function validBoard(value) {
+  if (!value || typeof value !== "object" || !Array.isArray(value.shots)) return emptyBoard();
+  return {
+    title: typeof value.title === "string" ? value.title : "",
+    format: ["9:16", "16:9", "1:1"].includes(value.format) ? value.format : "9:16",
+    shots: value.shots.filter((shot) => shot && typeof shot.id === "string" && typeof shot.title === "string" && typeof shot.prompt === "string" && Number.isInteger(shot.duration) && shot.duration > 0 && typeof shot.camera === "string")
+  };
+}
+
+function readBoards() {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!value || !Array.isArray(value.shots)) return { title: "", format: "9:16", shots: [] };
-    return { title: typeof value.title === "string" ? value.title : "", format: ["9:16", "16:9", "1:1"].includes(value.format) ? value.format : "9:16", shots: value.shots.filter((shot) => shot && typeof shot.id === "string" && typeof shot.title === "string" && typeof shot.prompt === "string" && Number.isFinite(shot.duration) && shot.duration > 0 && typeof shot.camera === "string") };
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+      return Object.fromEntries(Object.entries(stored).map(([id, board]) => [id, validBoard(board)]));
+    }
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "null");
+    return legacy && Array.isArray(legacy.shots) ? { [UNASSIGNED]: validBoard(legacy) } : {};
   } catch {
-    return { title: "", format: "9:16", shots: [] };
+    return {};
+  }
+}
+
+function readProjects() {
+  try {
+    const value = JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
+    return Array.isArray(value) ? value.filter((project) => project && typeof project.id === "string" && typeof project.name === "string") : [];
+  } catch {
+    return [];
   }
 }
 
@@ -26,13 +53,18 @@ export function initStoryboard({ showToast }) {
   const $ = (selector) => document.querySelector(selector);
   const title = $("#storyboardTitle");
   const format = $("#storyboardFormat");
+  const projectSelect = $("#storyboardProject");
   const form = $("#shotForm");
   const list = $("#storyboardShots");
-  let board = readBoard();
+  let boards = readBoards();
+  let projects = readProjects();
+  let activeProjectId = UNASSIGNED;
+  let board = validBoard(boards[activeProjectId]);
 
   function persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+      boards[activeProjectId] = board;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(boards));
       return true;
     } catch {
       showToast("Browser storage is unavailable. Changes were not saved.");
@@ -40,9 +72,29 @@ export function initStoryboard({ showToast }) {
     }
   }
 
+  function refreshProjects() {
+    const previous = projectSelect.value || activeProjectId;
+    projects = readProjects();
+    projectSelect.replaceChildren();
+    const unassigned = document.createElement("option");
+    unassigned.value = UNASSIGNED;
+    unassigned.textContent = "Personal / Unassigned";
+    projectSelect.append(unassigned);
+    projects.forEach((project) => {
+      const option = document.createElement("option");
+      option.value = project.id;
+      option.textContent = project.name;
+      projectSelect.append(option);
+    });
+    const exists = previous === UNASSIGNED || projects.some((project) => project.id === previous);
+    projectSelect.value = exists ? previous : UNASSIGNED;
+    if (!exists && activeProjectId !== UNASSIGNED) switchProject(UNASSIGNED);
+  }
+
   function render() {
     title.value = board.title;
     format.value = board.format;
+    projectSelect.value = activeProjectId;
     const total = board.shots.reduce((sum, shot) => sum + shot.duration, 0);
     $("#storyboardShotCount").textContent = board.shots.length + (board.shots.length === 1 ? " shot" : " shots");
     $("#storyboardDuration").textContent = total + " sec";
@@ -54,7 +106,7 @@ export function initStoryboard({ showToast }) {
       const heading = document.createElement("h3");
       heading.textContent = "No shots yet";
       const note = document.createElement("p");
-      note.textContent = "Add your first shot to start building the sequence.";
+      note.textContent = "Add your first shot to start building this project's sequence.";
       empty.append(heading, note);
       list.append(empty);
       return;
@@ -100,6 +152,18 @@ export function initStoryboard({ showToast }) {
     });
   }
 
+  function switchProject(nextId) {
+    if (nextId === activeProjectId) return;
+    if (!persist()) {
+      projectSelect.value = activeProjectId;
+      return;
+    }
+    activeProjectId = nextId;
+    board = validBoard(boards[activeProjectId]);
+    render();
+    showToast("Opened " + (activeProjectId === UNASSIGNED ? "personal storyboard." : "project storyboard."));
+  }
+
   function move(index, offset) {
     const target = index + offset;
     if (target < 0 || target >= board.shots.length) return;
@@ -109,6 +173,7 @@ export function initStoryboard({ showToast }) {
 
   title.addEventListener("input", () => { board.title = title.value; persist(); });
   format.addEventListener("change", () => { board.format = format.value; persist(); });
+  projectSelect.addEventListener("change", () => switchProject(projectSelect.value));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const shotTitle = $("#shotTitle").value.trim();
@@ -123,14 +188,27 @@ export function initStoryboard({ showToast }) {
       form.reset();
       $("#shotDuration").value = "5";
       render();
-      showToast("Shot added to your local storyboard.");
+      showToast("Shot added to this project's storyboard.");
     } else board.shots.pop();
   });
   $("#exportStoryboard").addEventListener("click", () => {
     if (!board.shots.length) { showToast("Add at least one shot before exporting."); return; }
-    const safeTitle = (board.title || "uai-storyboard").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "uai-storyboard";
-    downloadJSON({ schema: "uai-studio.storyboard.v1", exportedAt: new Date().toISOString(), title: board.title, format: board.format, totalDurationSeconds: board.shots.reduce((sum, shot) => sum + shot.duration, 0), shots: board.shots }, safeTitle + ".json");
-    showToast("Storyboard JSON exported. No generation job was started.");
+    const projectName = projects.find((project) => project.id === activeProjectId)?.name || "Personal";
+    const safeTitle = (board.title || projectName || "uai-storyboard").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "uai-storyboard";
+    downloadJSON({ schema: "uai-studio.storyboard.v2", exportedAt: new Date().toISOString(), projectId: activeProjectId === UNASSIGNED ? null : activeProjectId, projectName, title: board.title, format: board.format, totalDurationSeconds: board.shots.reduce((sum, shot) => sum + shot.duration, 0), shots: board.shots }, safeTitle + "-storyboard.json");
+    showToast("Project storyboard JSON exported. No generation job was started.");
   });
+
+  refreshProjects();
+  board = validBoard(boards[activeProjectId]);
   render();
+  window.addEventListener("uai-projects-updated", refreshProjects);
+  window.addEventListener("storage", (event) => {
+    if (event.key === PROJECTS_KEY) refreshProjects();
+    if (event.key === STORAGE_KEY) {
+      boards = readBoards();
+      board = validBoard(boards[activeProjectId]);
+      render();
+    }
+  });
 }
