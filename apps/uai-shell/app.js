@@ -75,7 +75,7 @@ import { initStoryboard } from "./storyboard.js";
   $("#projectForm").addEventListener("submit", (event) => {
     event.preventDefault(); const name = $("#projectName").value.trim(); if (!name) return;
     projects.unshift({id:(crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),name,description:$("#projectDescription").value.trim(),createdAt:new Date().toISOString()});
-    if (persist()) { $("#projectDialog").close(); renderProjects(); navigate("library"); showToast("Project created and saved on this device."); }
+    if (persist()) { $("#projectDialog").close(); renderProjects(); window.dispatchEvent(new Event("uai-projects-updated")); navigate("library"); showToast("Project created and saved on this device."); }
   });
   $("#projectSearch").addEventListener("input", renderLibrary);
   $("#promptInput").addEventListener("input", (event) => { $("#charCount").textContent = event.target.value.length + " / 1800"; });
