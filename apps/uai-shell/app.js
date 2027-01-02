@@ -1,6 +1,7 @@
 import { checkOpenDirectorHealth } from "./opendirector-client.js";
 import { initCharacterStudio } from "./character-studio.js";
 import { initStoryboard } from "./storyboard.js";
+import { initTimelinePreview } from "./timeline-preview.js";
 
 (() => {
   const STORE_KEY = "uai-studio.projects.v1";
@@ -98,5 +99,6 @@ import { initStoryboard } from "./storyboard.js";
       showToast("Shot brief copied to the video generator. Nothing was submitted.");
     }
   });
+  initTimelinePreview();
   refreshOpenDirector();
 })();
