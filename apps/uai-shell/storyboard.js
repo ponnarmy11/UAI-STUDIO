@@ -65,6 +65,7 @@ export function initStoryboard({ showToast, onUseShot }) {
     try {
       boards[activeProjectId] = board;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(boards));
+      window.dispatchEvent(new Event("uai-storyboards-updated"));
       return true;
     } catch {
       showToast("Browser storage is unavailable. Changes were not saved.");
