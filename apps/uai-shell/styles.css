@@ -25,3 +25,6 @@
 
 /* Read-only local ComfyUI connection status */
 .comfy-status-row{display:flex;align-items:flex-start;gap:10px;margin-top:10px}.comfy-status-row .status-dot{margin-top:4px;flex:none}.comfy-status-row strong,.comfy-status-row small{display:block}.comfy-status-row strong{font-size:10px}.comfy-status-row small{font-size:9px;color:var(--muted);line-height:1.5;margin-top:3px}.comfy-check-button{width:100%;margin-top:12px}
+
+/* Read-only ComfyUI workflow readiness report */
+.comfy-readiness{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.comfy-readiness-summary{font-size:9px;color:var(--muted);line-height:1.55}.comfy-readiness-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.readiness-item{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fffefa}.readiness-item strong,.readiness-item small{display:block}.readiness-item strong{font-size:9px}.readiness-item small{font-size:8px;color:var(--muted);line-height:1.5;margin-top:4px}.readiness-ready{border-left:3px solid #78a17d}.readiness-missing{border-left:3px solid #c77b6e}.readiness-unknown{border-left:3px solid #b9a9c7}

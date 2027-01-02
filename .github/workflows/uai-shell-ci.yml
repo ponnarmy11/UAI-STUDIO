@@ -1,0 +1,44 @@
+name: UAI shell checks
+
+on:
+  push:
+    branches:
+      - feat/comfyui-workflow-readiness
+  pull_request:
+    paths:
+      - "apps/uai-shell/**"
+      - ".github/workflows/uai-shell-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uai-shell-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/uai-shell
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/uai-shell/.node-version
+          cache: npm
+          cache-dependency-path: apps/uai-shell/package.json
+
+      - name: Install dependencies
+        run: npm install --no-package-lock
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build

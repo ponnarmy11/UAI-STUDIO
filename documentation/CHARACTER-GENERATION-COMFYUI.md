@@ -56,3 +56,21 @@ The helper only accepts `http://127.0.0.1`, `http://localhost`, or `http://[::1]
 ## Verification status
 
 The workflow graph was authored against the official ComfyUI API workflow example and the official IPAdapter node input definitions. GitHub source files were fetched back after changes. The script has not been tested against a live ComfyUI server or real GPU; local installation, model compatibility, generation quality, and Android-to-PC access remain unverified.
+
+
+## Read-only workflow readiness check
+
+Character Studio can optionally inspect the local exported workflow prerequisites without uploading media or submitting a prompt. The browser calls only these ComfyUI GET endpoints through the loopback-only Vite proxy:
+
+- `GET /object_info`: checks the core nodes and the `IPAdapter` / `IPAdapterUnifiedLoader` extension nodes used by the exported graph.
+- `GET /models/checkpoints`: checks for `v1-5-pruned-emaonly.safetensors`.
+- `GET /models/ipadapter`: checks whether any IPAdapter weights are listed.
+- `GET /models/clip_vision`: checks whether any CLIP Vision weights are listed.
+
+The check reports FOUND, MISSING, or NOT VERIFIED for each category. A listed weight is not proof that it is compatible with the selected preset, and an all-found result is not proof that the workflow will execute successfully. Model-folder endpoints can vary with ComfyUI versions and custom-node installations, so unsupported endpoints are reported as NOT VERIFIED rather than treated as a successful check.
+
+This feature is read-only: it does not call `POST /upload/image` or `POST /prompt`, does not upload character references, and does not start GPU work. Actual generation remains a separate user-approved action through the local Python helper, which requires typing `RUN`.
+
+## Verification status
+
+The browser readiness logic and UI wiring were reviewed against the documented ComfyUI GET routes. It has not been run against a live ComfyUI installation; endpoint availability, actual model folder names, and browser rendering remain unverified. Run the manual check only after starting ComfyUI locally.
