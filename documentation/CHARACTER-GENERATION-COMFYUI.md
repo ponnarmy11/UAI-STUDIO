@@ -11,6 +11,8 @@ Use ComfyUI as an optional local generation runtime and its API-format workflow 
 
 ## What this phase adds
 
+- Character Studio can perform a read-only local ComfyUI health check through a loopback-only Vite proxy using `GET /system_stats`. The check does not inspect models, upload images, or start a workflow.
+
 - Character Studio accepts a scene prompt and reference-strength value.
 - Each saved character can export a ComfyUI API workflow JSON.
 - The character reference can be downloaded separately as `character_reference.png`.
